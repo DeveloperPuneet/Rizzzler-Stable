@@ -265,8 +265,14 @@ exports.updateProfile = async (req, res) => {
     if (location !== undefined) user.location = clampText(location, 80);
     if (profession !== undefined) user.profession = clampText(profession, 80);
 
-    if (req.body.hasOwnProperty("showLegacyBadge")) {
+    if (req.body.hasOwnProperty("showLegacyBadge") || req.body.customizeForm === "1") {
       user.showLegacyBadge = showLegacyBadge === "on" || showLegacyBadge === "true";
+    }
+
+    if (req.body.customizeForm === "1") {
+      user.emailPreferences.newsletter = req.body.emailNewsletter === "on" || req.body.emailNewsletter === "true";
+      user.emailPreferences.aiMail = req.body.emailAiMail === "on" || req.body.emailAiMail === "true";
+      user.emailPreferences.milestoneEmails = req.body.emailMilestone === "on" || req.body.emailMilestone === "true";
     }
 
     if (req.body.hasOwnProperty("audioKey") || req.body.hasOwnProperty("audioAutoplay") || req.body.hasOwnProperty("audioLoop")) {
@@ -333,34 +339,6 @@ exports.updateProfile = async (req, res) => {
     res.redirect("/dashboard/settings?error=1");
   }
 };
-
-// Update email preferences
-//
-// IMPORTANT: unchecked HTML checkboxes are simply omitted from the POST
-// body by the browser (there's no "off" value sent). This form only ever
-// contains these 3 checkboxes, so absence unambiguously means "the user
-// left it unchecked" — we must NOT gate these on req.body.hasOwnProperty()
-// like updateProfile() does for its optional/partial fields, or an
-// unchecked box can never be saved as false (it'll just silently keep
-// whatever the previous value was).
-exports.updateEmailPreferences = async (req, res) => {
-  try {
-    const user = req.user;
-
-    user.emailPreferences.newsletter = req.body.emailNewsletter === "on" || req.body.emailNewsletter === "true";
-    user.emailPreferences.aiMail = req.body.emailAiMail === "on" || req.body.emailAiMail === "true";
-    user.emailPreferences.milestoneEmails = req.body.emailMilestone === "on" || req.body.emailMilestone === "true";
-
-    await user.save();
-    const { emitUserStateUpdate } = require("../config/socket");
-    emitUserStateUpdate(user._id, { type: "settings" });
-    res.redirect("/dashboard/settings?saved=1");
-  } catch (err) {
-    console.error(err);
-    res.redirect("/dashboard/settings?error=1");
-  }
-};
-
 // Generic helper to swap out a single-image field (avatar/banner), deleting
 // the old file via the storage router (which resolves the correct cluster
 // regardless of how many are configured).
@@ -494,72 +472,9 @@ exports.deleteAccount = async (req, res) => {
   }
 };
 
-// ========== OAuth App Management ==========
-
-exports.getOAuthApps = async (req, res) => {
-  try {
-    const OAuthToken = require("../models/OAuthToken");
-    const OAuthApp = require("../models/OAuthApp");
-
-    // Get all tokens for the current user (authorized apps)
-    const tokens = await OAuthToken.find({ user: req.user._id })
-      .populate("app", "name logoUrl websiteUrl")
-      .sort({ createdAt: -1 });
-
-    res.render("dashboard/oauth-apps", {
-      tokens,
-      error: req.query.error || null,
-      success: req.query.success || null,
-    });
-  } catch (err) {
-    console.error("Get OAuth apps error:", err);
-    res.redirect("/dashboard/settings?error=1");
-  }
-};
-
-exports.revokeOAuthApp = async (req, res) => {
-  try {
-    const OAuthToken = require("../models/OAuthToken");
-    const { tokenId } = req.params;
-
-    // Verify the token belongs to the current user before deleting
-    const token = await OAuthToken.findOne({
-      _id: tokenId,
-      user: req.user._id,
-    });
-
-    if (!token) {
-      return res.status(404).json({ error: "Token not found" });
-    }
-
-    await OAuthToken.deleteOne({ _id: tokenId });
-    res.redirect("/dashboard/oauth-apps?success=1");
-  } catch (err) {
-    console.error("Revoke OAuth app error:", err);
-    res.redirect("/dashboard/oauth-apps?error=1");
-  }
-};
-
 // ========== Security & Privacy Dashboard ==========
 exports.getSecurity = async (req, res) => {
   try {
-    const OAuthToken = require("../models/OAuthToken");
-    const OAuthApp = require("../models/OAuthApp");
-
-    // Get all authorized apps for this user
-    const tokens = await OAuthToken.find({ user: req.user._id })
-      .populate("app", "name description")
-      .sort({ createdAt: -1 });
-
-    const connectedAppsCount = tokens.length;
-    const sharedApps = tokens.map(t => ({
-      name: t.app.name,
-      description: t.app.description,
-      authorizedAt: t.createdAt,
-    }));
-
-    // Mock recent logins - in production, you'd track these
-    // For now, show current session
     const recentLogins = [
       {
         device: "Chrome on Windows",
@@ -573,8 +488,6 @@ exports.getSecurity = async (req, res) => {
     const activeSessionsCount = 1; // Current session
 
     res.render("dashboard/security", {
-      connectedAppsCount,
-      sharedApps,
       recentLogins,
       activeSessionsCount,
       passwordError: req.query.passwordError || null,
@@ -583,8 +496,6 @@ exports.getSecurity = async (req, res) => {
   } catch (err) {
     console.error("Get security dashboard error:", err);
     res.status(500).render("dashboard/security", {
-      connectedAppsCount: 0,
-      sharedApps: [],
       recentLogins: [],
       activeSessionsCount: 1,
       passwordError: req.query.passwordError || null,
@@ -624,291 +535,5 @@ exports.changePassword = async (req, res) => {
   } catch (err) {
     console.error("Change password failed:", err);
     redirectWithError("Unable to change your password right now. Please try again.");
-  }
-};
-
-// ========== OAuth Developer App Management ==========
-// User can create their own OAuth apps for third-party integration
-
-exports.getMyOAuthApps = async (req, res) => {
-  try {
-    const OAuthApp = require("../models/OAuthApp");
-    const OAuthToken = require("../models/OAuthToken");
-
-    // Get all apps owned by the current user
-    const apps = await OAuthApp.find({ owner: req.user._id }).sort({ createdAt: -1 });
-
-    // Get authorization stats for each app
-    const appsWithStats = await Promise.all(
-      apps.map(async (app) => {
-        const tokenCount = await OAuthToken.countDocuments({ app: app._id });
-        return {
-          ...app.toObject(),
-          tokenCount,
-        };
-      })
-    );
-
-    res.render("dashboard/my-oauth-apps", {
-      apps: appsWithStats,
-      error: req.query.error || null,
-      success: req.query.success || null,
-    });
-  } catch (err) {
-    console.error("Get my OAuth apps error:", err);
-    res.status(500).render("dashboard/my-oauth-apps", {
-      apps: [],
-      error: "Failed to load your OAuth apps",
-      success: null,
-    });
-  }
-};
-
-exports.getCreateOAuthApp = async (req, res) => {
-  try {
-    res.render("dashboard/create-oauth-app", { error: null });
-  } catch (err) {
-    console.error("Get create OAuth app error:", err);
-    res.status(500).render("dashboard/create-oauth-app", {
-      error: "Failed to load form",
-    });
-  }
-};
-
-exports.postCreateOAuthApp = async (req, res) => {
-  try {
-    const OAuthApp = require("../models/OAuthApp");
-    const { name, description, websiteUrl, redirectUris } = req.body;
-
-    // Validate inputs
-    if (!name || name.trim().length === 0) {
-      return res.status(400).render("dashboard/create-oauth-app", {
-        error: "App name is required",
-      });
-    }
-
-    if (!redirectUris || redirectUris.trim().length === 0) {
-      return res.status(400).render("dashboard/create-oauth-app", {
-        error: "At least one redirect URI is required",
-      });
-    }
-
-    // Parse redirect URIs (comma or newline separated)
-    const uriArray = redirectUris
-      .split(/[,\n]+/)
-      .map(uri => uri.trim())
-      .filter(uri => uri.length > 0)
-      .map(uri => {
-        try {
-          new URL(uri); // Validate it's a valid URL
-          return uri;
-        } catch {
-          throw new Error(`Invalid URL: ${uri}`);
-        }
-      });
-
-    if (uriArray.length === 0) {
-      return res.status(400).render("dashboard/create-oauth-app", {
-        error: "No valid redirect URIs provided",
-      });
-    }
-
-    // Create the app
-    const app = await OAuthApp.create({
-      name: name.trim(),
-      description: description ? description.trim() : "",
-      websiteUrl: websiteUrl ? websiteUrl.trim() : "",
-      redirectUris: uriArray,
-      owner: req.user._id,
-      isApproved: false, // Requires admin approval
-      isActive: false,
-    });
-
-    res.redirect(`/dashboard/oauth-app/${app._id}`);
-  } catch (err) {
-    console.error("Create OAuth app error:", err);
-    res.status(500).render("dashboard/create-oauth-app", {
-      error: err.message || "Failed to create app",
-    });
-  }
-};
-
-exports.getOAuthAppDetail = async (req, res) => {
-  try {
-    const OAuthApp = require("../models/OAuthApp");
-    const { appId } = req.params;
-
-    const app = await OAuthApp.findById(appId);
-
-    if (!app) {
-      return res.status(404).render("dashboard/oauth-app-detail", {
-        app: null,
-        error: "App not found",
-        success: null,
-      });
-    }
-
-    // Verify ownership
-    if (app.owner.toString() !== req.user._id.toString()) {
-      return res.status(403).render("dashboard/oauth-app-detail", {
-        app: null,
-        error: "You don't have permission to view this app",
-        success: null,
-      });
-    }
-
-    // Include clientSecret only for the owner
-    const appData = app.toObject();
-    appData.clientSecret = app.clientSecret; // Override the toJSON filter for owner
-
-    res.render("dashboard/oauth-app-detail", {
-      app: appData,
-      error: req.query.error || null,
-      success: req.query.success || null,
-    });
-  } catch (err) {
-    console.error("Get OAuth app detail error:", err);
-    res.status(500).render("dashboard/oauth-app-detail", {
-      app: null,
-      error: "Failed to load app details",
-      success: null,
-    });
-  }
-};
-
-exports.postUpdateOAuthApp = async (req, res) => {
-  try {
-    const OAuthApp = require("../models/OAuthApp");
-    const { appId } = req.params;
-    const { name, description, websiteUrl, redirectUris, logoUrl } = req.body;
-
-    const app = await OAuthApp.findById(appId);
-
-    if (!app) {
-      return res.status(404).json({ error: "App not found" });
-    }
-
-    // Verify ownership
-    if (app.owner.toString() !== req.user._id.toString()) {
-      return res.status(403).json({ error: "Unauthorized" });
-    }
-
-    // Update fields
-    if (name && name.trim().length > 0) app.name = name.trim();
-    if (description !== undefined) app.description = description.trim();
-    if (websiteUrl) {
-      try {
-        new URL(websiteUrl);
-        app.websiteUrl = websiteUrl;
-      } catch {
-        return res.status(400).json({ error: "Invalid website URL" });
-      }
-    }
-
-    if (redirectUris && redirectUris.trim().length > 0) {
-      const uriArray = redirectUris
-        .split(/[,\n]+/)
-        .map(uri => uri.trim())
-        .filter(uri => uri.length > 0)
-        .map(uri => {
-          try {
-            new URL(uri);
-            return uri;
-          } catch {
-            throw new Error(`Invalid URL: ${uri}`);
-          }
-        });
-
-      if (uriArray.length === 0) {
-        return res.status(400).json({ error: "No valid redirect URIs" });
-      }
-
-      app.redirectUris = uriArray;
-    }
-
-    if (logoUrl && logoUrl.trim().length > 0) {
-      try {
-        new URL(logoUrl);
-        app.logoUrl = logoUrl;
-      } catch {
-        return res.status(400).json({ error: "Invalid logo URL" });
-      }
-    }
-
-    await app.save();
-
-    res.json({
-      success: true,
-      message: "App updated successfully",
-      app: app.toJSON(),
-    });
-  } catch (err) {
-    console.error("Update OAuth app error:", err);
-    res.status(500).json({ error: err.message || "Failed to update app" });
-  }
-};
-
-exports.postRegenerateOAuthSecret = async (req, res) => {
-  try {
-    const OAuthApp = require("../models/OAuthApp");
-    const crypto = require("crypto");
-    const { appId } = req.params;
-
-    const app = await OAuthApp.findById(appId);
-
-    if (!app) {
-      return res.status(404).json({ error: "App not found" });
-    }
-
-    // Verify ownership
-    if (app.owner.toString() !== req.user._id.toString()) {
-      return res.status(403).json({ error: "Unauthorized" });
-    }
-
-    // Generate new secret
-    app.clientSecret = crypto.randomBytes(32).toString("hex");
-    await app.save();
-
-    res.json({
-      success: true,
-      message: "New secret generated. The old one is now invalid.",
-      clientSecret: app.clientSecret,
-    });
-  } catch (err) {
-    console.error("Regenerate OAuth secret error:", err);
-    res.status(500).json({ error: "Failed to regenerate secret" });
-  }
-};
-
-exports.postDeleteOAuthApp = async (req, res) => {
-  try {
-    const OAuthApp = require("../models/OAuthApp");
-    const OAuthToken = require("../models/OAuthToken");
-    const { appId } = req.params;
-
-    const app = await OAuthApp.findById(appId);
-
-    if (!app) {
-      return res.status(404).json({ error: "App not found" });
-    }
-
-    // Verify ownership
-    if (app.owner.toString() !== req.user._id.toString()) {
-      return res.status(403).json({ error: "Unauthorized" });
-    }
-
-    // Delete all tokens for this app (revoke all authorizations)
-    await OAuthToken.deleteMany({ app: appId });
-
-    // Delete the app
-    await OAuthApp.deleteOne({ _id: appId });
-
-    res.json({
-      success: true,
-      message: "App deleted and all authorizations revoked",
-    });
-  } catch (err) {
-    console.error("Delete OAuth app error:", err);
-    res.status(500).json({ error: "Failed to delete app" });
   }
 };

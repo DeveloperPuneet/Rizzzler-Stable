@@ -1,37 +1,43 @@
 <% pageTitle = "Settings — Rizzzler" %>
 <% extraCss = "/css/showcase-base.css" %>
+<% dashboardCss = "/css/dashboard.css" %>
 <%- include('../partials/header') %>
 
 <div class="rz-settings-wrapper">
-  <div class="rz-settings-blob rz-settings-blob--1"></div>
-  <div class="rz-settings-blob rz-settings-blob--2"></div>
-
   <section class="rz-settings">
     <div class="rz-settings-intro">
       <div>
         <p class="rz-settings-eyebrow">Account controls</p>
-        <h1>Manage your page, privacy, and account</h1>
-        <p class="rz-settings-sub">Keep your showcase live, softened, or fully removed whenever you want.</p>
+        <h1>Make your page yours</h1>
+        <p class="rz-settings-sub">Update your profile, design, links, and preferences together. Your edits stay private until you save.</p>
       </div>
       <div class="rz-settings-badges">
         <span class="rz-status-pill <%= user.isActive === false ? '' : 'rz-status-pill--accent' %>"><%= user.isActive === false ? 'Paused' : 'Live' %></span>
       </div>
     </div>
     <div class="rz-settings-guide" role="note">
-      <strong>How to use Customize</strong>
-      <span>Edit your page details below, then choose <b>Save page settings</b>. Image and audio uploads have their own <b>Upload now</b> buttons and are saved immediately.</span>
+      <strong>One save for your settings</strong>
+      <span>Profile, theme, links, audio choices, and email preferences are saved together. Image and audio file uploads are saved immediately when uploaded.</span>
     </div>
     <% if (typeof info !== 'undefined' && info) { %><p class="rz-info rz-info-animated"><%= info %></p><% } %>
     <% if (typeof error !== 'undefined' && error) { %><p class="rz-error"><%= error %></p><% } %>
 
+    <nav class="rz-customize-jump" aria-label="Customize page sections">
+      <a href="#theme-section">Theme</a>
+      <a href="#profile-section">Profile & links</a>
+      <a href="#media-section">Photos & audio</a>
+      <a href="#email-section">Email</a>
+      <a href="#account-section">Account</a>
+    </nav>
+
     <!-- Theme picker -->
-    <div class="rz-panel rz-panel-glass">
+    <div class="rz-panel rz-panel-glass" id="theme-section">
       <h2>Theme</h2>
-      <form action="/dashboard/settings" method="POST" class="rz-theme-grid">
+      <div class="rz-theme-grid">
         <% themes.forEach(t => { %>
           <% const locked = !!t.premium && !isPremiumAccessActive; %>
           <label class="rz-theme-option <%= user.theme === t.key ? 'rz-theme-selected' : '' %> <%= t.premium ? 'rz-theme-premium' : '' %> <%= locked ? 'rz-theme-locked' : 'rz-theme-unlocked' %>" style="--accent: <%= t.accent %>">
-            <input type="radio" name="theme" value="<%= t.key %>" <%= user.theme === t.key ? 'checked' : '' %> <%= locked ? 'disabled' : '' %> onchange="this.form.submit()" />
+            <input type="radio" name="theme" value="<%= t.key %>" form="profileForm" <%= user.theme === t.key ? 'checked' : '' %> <%= locked ? 'disabled' : '' %> />
             <span class="rz-theme-swatch"></span>
             <strong><%= t.label %></strong>
             <small><%= t.desc %></small>
@@ -39,13 +45,10 @@
             <span class="rz-theme-checkmark">✓</span>
           </label>
         <% }) %>
-        <!-- hidden fields preserve other settings -->
-        <input type="hidden" name="displayName" value="<%= user.displayName %>" />
-        <input type="hidden" name="bio" value="<%= user.bio %>" />
-      </form>
+      </div>
     </div>
 
-    <div class="rz-panel rz-panel-glass">
+    <div class="rz-panel rz-panel-glass" id="premium-section">
       <h2><img src="/images/coins.png" alt="Rizz" class="rz-coin-icon" /> Premium themes</h2>
       <% if (isPremiumAccessActive) { %>
         <p class="rz-muted">Premium active: <strong><%= user.premiumPlan || 'managed access' %></strong>. All premium themes are unlocked<% if (user.premiumUntil) { %> until <strong><%= new Date(user.premiumUntil).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %></strong><% } else { %> indefinitely<% } %>.</p>
@@ -67,10 +70,10 @@
     <div class="rz-settings-columns">
       <!-- Left column: profile + links + audio -->
       <div class="rz-settings-left">
-        <div class="rz-panel rz-panel-glass">
+        <div class="rz-panel rz-panel-glass" id="profile-section">
           <h2>📝 Profile</h2>
           <form action="/dashboard/settings" method="POST" class="rz-form" id="profileForm">
-            <input type="hidden" name="theme" value="<%= user.theme %>" />
+            <input type="hidden" name="customizeForm" value="1" />
 
             <label>Display name
               <input type="text" name="displayName" value="<%= user.displayName %>" maxlength="40" />
@@ -181,7 +184,6 @@
               </label>
             </div>
 
-            <button type="submit" class="rz-btn rz-btn-primary rz-btn-glow" style="margin-top:16px;">Save page settings</button>
           </form>
 
           <div class="rz-upload-box">
@@ -203,7 +205,7 @@
       </div>
 
       <!-- Right column: uploads -->
-      <div class="rz-settings-right">
+      <div class="rz-settings-right" id="media-section">
         <div class="rz-panel rz-panel-glass rz-live-preview-panel">
           <h2>👀 Live Preview</h2>
           <p class="rz-muted rz-live-preview-copy">Updates instantly as you edit. Preview changes become public when you choose Save page settings.</p>
@@ -289,31 +291,28 @@
     </div>
 
     <!-- Email preferences -->
-    <div class="rz-panel rz-panel-glass">
+    <div class="rz-panel rz-panel-glass" id="email-section">
       <h2>📧 Email preferences</h2>
       <p class="rz-muted" style="margin-top:-8px;">Choose which emails you want to receive from Rizzzler.</p>
-      <form action="/dashboard/settings/email-preferences" method="POST" class="rz-preferences-form">
         <label class="rz-checkbox">
-          <input type="checkbox" name="emailNewsletter" <%= user.emailPreferences && user.emailPreferences.newsletter !== false ? 'checked' : '' %> value="true" />
+          <input type="checkbox" name="emailNewsletter" form="profileForm" <%= user.emailPreferences && user.emailPreferences.newsletter !== false ? 'checked' : '' %> value="true" />
           <strong>Newsletter updates</strong><br/>
           <small class="rz-muted">Occasional updates about new features and platform announcements</small>
         </label>
         <label class="rz-checkbox">
-          <input type="checkbox" name="emailAiMail" <%= user.emailPreferences && user.emailPreferences.aiMail !== false ? 'checked' : '' %> value="true" />
+          <input type="checkbox" name="emailAiMail" form="profileForm" <%= user.emailPreferences && user.emailPreferences.aiMail !== false ? 'checked' : '' %> value="true" />
           <strong>Fun AI messages</strong><br/>
           <small class="rz-muted">Playful, randomly scheduled messages to keep you engaged</small>
         </label>
         <label class="rz-checkbox">
-          <input type="checkbox" name="emailMilestone" <%= user.emailPreferences && user.emailPreferences.milestoneEmails !== false ? 'checked' : '' %> value="true" />
+          <input type="checkbox" name="emailMilestone" form="profileForm" <%= user.emailPreferences && user.emailPreferences.milestoneEmails !== false ? 'checked' : '' %> value="true" />
           <strong>Milestone celebrations</strong><br/>
           <small class="rz-muted">Notifications when your showcase reaches view milestones</small>
         </label>
-        <button type="submit" class="rz-btn rz-btn-primary rz-btn-glow" style="margin-top:16px;">Save preferences</button>
-      </form>
     </div>
 
     <!-- ================= DANGER ZONE — always last on the page ================= -->
-    <div class="rz-panel rz-panel-glass rz-danger-zone">
+    <div class="rz-panel rz-panel-glass rz-danger-zone" id="account-section">
       <h2>⚠️ Account</h2>
       <p class="rz-muted" style="margin-top:-8px;">Everything below affects your whole account — read twice, click once.</p>
 
@@ -351,6 +350,10 @@
       </div>
     </div>
   </section>
+  <div class="rz-save-bar" id="rzSaveBar">
+    <span class="rz-save-state" id="rzSaveState" role="status" aria-live="polite">All changes saved</span>
+    <button type="submit" form="profileForm" class="rz-btn rz-btn-primary" id="rzSaveButton" disabled>Save changes</button>
+  </div>
 </div>
 
 <script id="rzVisualsData" type="application/json"><%- JSON.stringify({
@@ -369,6 +372,8 @@
   data.titleEffects.forEach(e => { titleEffectLabels[e.value] = e.value === 'none' ? '' : e.label + ' title effect (plays on your live page)'; });
 
   const form = document.getElementById('profileForm');
+  const saveState = document.getElementById('rzSaveState');
+  const saveButton = document.getElementById('rzSaveButton');
   const lpPhone = document.getElementById('lpPhone');
   const lpBanner = document.getElementById('lpBanner');
   const lpAvatarShell = document.getElementById('lpAvatarShell');
@@ -382,6 +387,25 @@
   const lpEffectNote = document.getElementById('lpEffectNote');
 
   const fallbackUsername = lpUsername ? lpUsername.textContent.replace(/^@/, '') : '';
+  let isSubmitting = false;
+
+  function isDirty() {
+    return Array.from(form.elements).some((field) => {
+      if (!field.name || field.disabled || field.type === 'hidden' || field.type === 'submit' || field.type === 'button') return false;
+      if (field.type === 'checkbox' || field.type === 'radio') return field.checked !== field.defaultChecked;
+      if (field.tagName === 'SELECT') {
+        return Array.from(field.options).some((option) => option.selected !== option.defaultSelected);
+      }
+      return field.value !== field.defaultValue;
+    });
+  }
+
+  function updateSaveState() {
+    const dirty = isDirty();
+    saveButton.disabled = !dirty;
+    saveState.textContent = dirty ? 'You have unsaved changes' : 'All changes saved';
+    document.getElementById('rzSaveBar').classList.toggle('rz-save-bar--dirty', dirty);
+  }
 
   function updateName() {
     const input = form.querySelector('input[name="displayName"]');
@@ -407,6 +431,9 @@
     if (!checked) return;
     const accent = themeAccents[checked.value];
     if (accent && lpPhone) lpPhone.style.setProperty('--lp-accent', accent);
+    document.querySelectorAll('input[name="theme"]').forEach((radio) => {
+      radio.closest('.rz-theme-option').classList.toggle('rz-theme-selected', radio.checked);
+    });
   }
 
   function updateAvatarEffect() {
@@ -489,10 +516,30 @@
       updateTitleEffect();
     });
   }
-  document.querySelectorAll('input[name="theme"]').forEach(radio => radio.addEventListener('change', updateTheme));
+  document.addEventListener('input', (event) => {
+    if (event.target.form === form) updateSaveState();
+  });
+  document.addEventListener('change', (event) => {
+    if (event.target.form === form) {
+      updateTheme();
+      updateSaveState();
+    }
+  });
+  window.addEventListener('beforeunload', (event) => {
+    if (isSubmitting || !isDirty()) return;
+    event.preventDefault();
+    event.returnValue = '';
+  });
+  form.addEventListener('submit', () => {
+    isSubmitting = true;
+    saveButton.disabled = true;
+    saveState.textContent = 'Saving your changes…';
+  });
+  document.getElementById('addLinkBtn').addEventListener('click', () => window.setTimeout(updateSaveState, 0));
 
   // Initialize effect note on load
   updateTitleEffect();
+  updateSaveState();
 })();
 </script>
 <script>

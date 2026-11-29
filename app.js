@@ -24,7 +24,6 @@ const showcaseRoutes = require("./Routes/showcaseRoutes");
 const fileRoutes = require("./Routes/fileRoutes");
 const adminRoutes = require("./Routes/adminRoutes");
 const apiRoutes = require("./Routes/apiRoutes");
-const oauthRoutes = require("./Routes/oauthRoutes");
 
 const { visitorTracker } = require("./middlewares/visitorTracker");
 const { ipAccessControl } = require("./middlewares/ipAccessControl");
@@ -232,7 +231,6 @@ app.use("/api", apiRoutes); // GET /api/registry — shared themes/effects as JS
 app.use("/file", fileRoutes); // GridFS file streaming: /file/:id
 app.use("/dashboard", dashboardRoutes); // /dashboard, /dashboard/settings, uploads
 app.use("/admin", adminRoutes); // admin panel (own password, own lockout) — MUST be before showcase catch-all
-app.use("/oauth", oauthRoutes); // OAuth provider endpoints: /oauth/authorize, /oauth/token, /oauth/userinfo
 app.use("/", authLimiter, authRoutes); // /register /login /verify /forgot-password /reset-password (extra-strict rate limit)
 app.use("/", showcaseRoutes); // "/" landing + "/:username" showcase (KEEP LAST - catch-all)
 

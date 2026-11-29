@@ -1,6 +1,6 @@
 # Rizzzler Features — Complete Documentation
 
-Rizzzler is a creator showcase and personal-brand platform. This document describes every feature available to users, admins, and developers.
+Rizzzler is a creator showcase and personal-brand platform. This document describes the features available to users and admins.
 
 ## Table of Contents
 
@@ -11,7 +11,6 @@ Rizzzler is a creator showcase and personal-brand platform. This document descri
 5. [Messaging & Community](#messaging--community)
 6. [Premium Features](#premium-features)
 7. [Admin Features](#admin-features)
-8. [Developer Features](#developer-features)
 
 ---
 
@@ -38,12 +37,6 @@ Rizzzler is a creator showcase and personal-brand platform. This document descri
 - Account linking: If you sign up with Google, then later sign in with GitHub using the same email, both providers link to the same account
 - No password required for OAuth accounts
 - Automatic username generation from email/display name
-
-#### Login with Rizzzler (OAuth Provider)
-- Other developers can integrate "Login with Rizzzler" into their apps
-- Users authorize apps and manage connected apps in their dashboard
-- Scopes: profile (username, name), email, avatar
-- Standard OAuth 2.0 Authorization Code grant flow
 
 ---
 
@@ -198,17 +191,12 @@ Customizable link section with:
 - Select theme and visual effects
 - Upload/select custom audio
 - Edit showcase moments
+- Save profile, theme, audio choices, and email preferences together with one save action
 
 ### Email Preferences
 - Newsletter opt-in/out
 - AI mail opt-in/out (fun generated emails)
 - Milestone celebration emails opt-in/out
-### Connected Apps
-- View all apps authorized via "Login with Rizzzler"
-- See when each app was authorized
-- See last used date
-- Revoke access anytime
-
 ### Account Management
 - Pause/resume profile visibility
 - Delete account (irreversible, deletes all content)
@@ -301,7 +289,7 @@ Customizable link section with:
 
 ---
 
-## Developer Features
+## Platform Interfaces
 
 ### API
 
@@ -317,34 +305,10 @@ Customizable link section with:
 - Cache-friendly headers
 - Bandwidth efficient
 
-### OAuth 2.0 Provider
-
-Rizzzler is now an OAuth 2.0 provider. Other developers can integrate "Login with Rizzzler".
-
-#### Endpoints
-- **GET `/oauth/authorize`** — Start authorization flow
-- **POST `/oauth/token`** — Exchange code for access token
-- **GET `/oauth/userinfo`** — Fetch user profile info
-
-#### Scopes
-- `profile` — username, display name
-- `email` — email address
-- `avatar` — profile picture URL
-
-#### Features
-- Standard Authorization Code grant flow
-- CSRF protection via `state` parameter
-- Automatic account linking by email
-- User-managed token revocation
-- Token expiry: 30 days
-
 ### Database & Storage
 
 #### MongoDB Collections
 - **Users** — User accounts and profiles
-- **OAuthApps** — Registered OAuth applications
-- **OAuthCodes** — Temporary authorization codes (auto-expire)
-- **OAuthTokens** — Access tokens for authorized apps (auto-expire)
 - **Messages** — Private messages between users
 - **Notifications** — Real-time notifications
 - **Visitors** — Session-level visitor tracking
@@ -362,7 +326,7 @@ Rizzzler is now an OAuth 2.0 provider. Other developers can integrate "Login wit
 - **File locations** — Multi-cluster routing metadata
 
 #### Multi-Cluster Support
-- Primary cluster: Users, OAuth, Sessions, metadata
+- Primary cluster: Users, Sessions, metadata
 - Optional storage clusters: Extra file storage capacity
 - Automatic routing: `storageRouter` distributes files intelligently
 - Per-cluster capacity limits: Default 512MB, customizable
@@ -419,8 +383,8 @@ GOOGLE_CLIENT_ID/SECRET — Gmail API for email
 BREVO_API_KEY — Brevo email service (fallback)
 SMTP_* — Raw SMTP fallback
 
-GOOGLE_OAUTH_CLIENT_ID/SECRET — Google OAuth provider
-GITHUB_CLIENT_ID/SECRET — GitHub OAuth provider
+GOOGLE_OAUTH_CLIENT_ID/SECRET — Google sign-in
+GITHUB_CLIENT_ID/SECRET — GitHub sign-in
 
 ADMIN_PASSWORD — Admin panel access
 MISTRAL_API_KEY — AI mail generation
@@ -442,7 +406,7 @@ MISTRAL_API_KEY — AI mail generation
 ### Database Indexing
 - Indexed on frequently queried fields
 - Compound indexes for multi-field queries
-- TTL indexes for auto-expiring documents (sessions, tokens, codes)
+- TTL indexes for auto-expiring session documents
 
 ### Rate Limiting
 - Global rate limiter (per IP)
@@ -463,13 +427,6 @@ MISTRAL_API_KEY — AI mail generation
 - Verification codes (6-digit, 15-minute TTL)
 - Secure password reset with email confirmation
 - Session-based auth with MongoDB session store
-
-### OAuth Security
-- CSRF protection via `state` parameter
-- Authorization codes: 10-minute TTL, one-time use
-- Access tokens: 30-day TTL, auto-expire
-- Client secret not exposed to frontend
-- HTTPS-only callbacks (except localhost)
 
 ### Admin Security
 - Device fingerprinting
@@ -582,9 +539,7 @@ MISTRAL_API_KEY — AI mail generation
 
 - [ ] Custom domains for profiles
 - [ ] Advanced analytics (cohort analysis, funnel tracking)
-- [ ] API keys for developers
 - [ ] Webhook support
-- [ ] Token refresh support
 - [ ] Social media auto-posting
 - [ ] Video upload support
 - [ ] Comments/reactions on profiles
@@ -596,5 +551,4 @@ MISTRAL_API_KEY — AI mail generation
 ## See Also
 
 - [README.md](README.md) — Project overview and setup
-- [OAUTH_PROVIDER.md](OAUTH_PROVIDER.md) — OAuth 2.0 developer guide
 - [Contributing Guide](CONTRIBUTING.md) — How to contribute

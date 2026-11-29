@@ -4,16 +4,10 @@
 <div class="rz-container">
   <section class="rz-section">
     <h1>🔐 Security & Privacy</h1>
-    <p class="rz-muted">Monitor your account security, recent logins, and manage your data sharing.</p>
+    <p class="rz-muted">Review account activity and keep your sign-in details secure.</p>
 
     <!-- Quick Actions -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 2rem 0;">
-      <a href="/dashboard/oauth-apps" style="display: block; padding: 1.5rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 8px; text-decoration: none; text-align: center;">
-        <div style="font-size: 1.8rem; margin-bottom: 0.5rem;">🔗</div>
-        <div style="font-weight: 600; margin-bottom: 0.25rem;">Connected Apps</div>
-        <div style="font-size: 0.85rem; opacity: 0.9;"><%= connectedAppsCount || 0 %> apps authorized</div>
-      </a>
-
       <a href="#password-section" style="display: block; padding: 1.5rem; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border-radius: 8px; text-decoration: none; text-align: center;">
         <div style="font-size: 1.8rem; margin-bottom: 0.5rem;">🔑</div>
         <div style="font-weight: 600; margin-bottom: 0.25rem;">Change Password</div>
@@ -82,48 +76,6 @@
 
     <hr style="margin: 2rem 0; border: none; border-top: 1px solid #eee;" />
 
-    <!-- Connected Apps Summary -->
-    <div style="margin-bottom: 3rem;">
-      <h2 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
-        <span>🔗</span> Data Sharing Summary
-      </h2>
-      
-      <div style="background: #e8f4f8; border-left: 4px solid #17a2b8; padding: 1.5rem; border-radius: 6px; margin-bottom: 1rem;">
-        <p style="margin: 0 0 1rem 0; color: #17a2b8;">
-          Your Rizzzler data is currently being shared with <%= connectedAppsCount || 0 %> external app<%= (connectedAppsCount || 0) !== 1 ? 's' : '' %>.
-        </p>
-        
-        <% if (connectedAppsCount > 0) { %>
-          <div style="background: white; border-radius: 6px; padding: 1rem; margin-bottom: 1rem;">
-            <h4 style="margin: 0 0 0.75rem 0; color: #333;">Apps with Access:</h4>
-            <ul style="margin: 0; padding-left: 1.5rem;">
-              <% (sharedApps || []).slice(0, 5).forEach(app => { %>
-                <li style="margin: 0.5rem 0; color: #555; font-size: 0.9rem;">
-                  <strong><%= app.name %></strong>
-                  <span style="color: #999;">(Profile, Email, Avatar)</span>
-                </li>
-              <% }); %>
-              <% if ((sharedApps || []).length > 5) { %>
-                <li style="margin: 0.5rem 0; color: #999; font-style: italic;">
-                  + <%= (sharedApps || []).length - 5 %> more
-                </li>
-              <% } %>
-            </ul>
-          </div>
-
-          <a href="/dashboard/oauth-apps" style="display: inline-block; background: #17a2b8; color: white; padding: 0.75rem 1.5rem; border-radius: 6px; text-decoration: none; font-weight: 500;">
-            Manage All Apps →
-          </a>
-        <% } else { %>
-          <p style="margin: 0; color: #555;">
-            ✓ Your data is not being shared with any external apps yet. When you use "Login with Rizzzler", apps will appear here.
-          </p>
-        <% } %>
-      </div>
-    </div>
-
-    <hr style="margin: 2rem 0; border: none; border-top: 1px solid #eee;" />
-
     <!-- Privacy & Security Tips -->
     <div id="privacy-section">
       <h2 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
@@ -131,18 +83,6 @@
       </h2>
 
       <div style="display: grid; gap: 1.5rem;">
-        <!-- Tip 1 -->
-        <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 1.5rem; border-radius: 6px;">
-          <h4 style="margin-top: 0; color: #856404;">🔍 Review Connected Apps Regularly</h4>
-          <p style="margin: 0 0 1rem 0; color: #856404; font-size: 0.9rem;">
-            Every month, visit your Connected Apps page and revoke access to apps you no longer use.
-          </p>
-          <a href="/dashboard/oauth-apps" style="color: #856404; text-decoration: underline; font-weight: 500;">
-            View Connected Apps →
-          </a>
-        </div>
-
-        <!-- Tip 2 -->
         <div style="background: #d4edda; border-left: 4px solid #28a745; padding: 1.5rem; border-radius: 6px;">
           <h4 style="margin-top: 0; color: #155724;">🔐 Use Strong, Unique Passwords</h4>
           <p style="margin: 0; color: #155724; font-size: 0.9rem;">
@@ -150,15 +90,13 @@
           </p>
         </div>
 
-        <!-- Tip 3 -->
         <div style="background: #e8f4f8; border-left: 4px solid #17a2b8; padding: 1.5rem; border-radius: 6px;">
           <h4 style="margin-top: 0; color: #17a2b8;">🚨 Enable Email Notifications</h4>
           <p style="margin: 0 0 1rem 0; color: #17a2b8; font-size: 0.9rem;">
-            You'll receive email alerts whenever you login from a new device or a new app is authorized. This helps you spot unauthorized access.
+            Keep your account email current so important account notifications can reach you.
           </p>
         </div>
 
-        <!-- Tip 4 -->
         <div style="background: #f8d7da; border-left: 4px solid #dc3545; padding: 1.5rem; border-radius: 6px;">
           <h4 style="margin-top: 0; color: #721c24;">⚠️ Don't Trust Unsolicited Emails</h4>
           <p style="margin: 0; color: #721c24; font-size: 0.9rem;">

@@ -496,34 +496,6 @@ async function sendLoginAlertEmail(user, deviceInfo, osInfo, ipAddress, isNewDev
   }
 }
 
-async function sendOAuthAuthorizationAlertEmail(user, app, scopes, tokenId) {
-  try {
-    const baseUrl = process.env.BASE_URL || "https://rizzzler.work.gd";
-    const connectedAppsUrl = baseUrl + "/dashboard/oauth-apps";
-    const revokeUrl = baseUrl + `/oauth/revoke/${tokenId}`;
-
-    const html = await ejs.renderFile(path.join(__dirname, "../views/emails/oauth-auth-alert.ejs"), {
-      displayName: user.displayName,
-      appName: app.name,
-      appDescription: app.description,
-      appLogoUrl: app.logoUrl || null,
-      scopes: scopes || ["profile", "email", "avatar"],
-      dashboardUrl: baseUrl + "/dashboard",
-      connectedAppsUrl,
-      revokeUrl,
-      contactUrl: baseUrl + "/contact",
-    });
-
-    await sendMailWithLogging({
-      to: user.email,
-      subject: `🔗 New App Authorization — "${app.name}" Can Now Access Your Data`,
-      html,
-    });
-  } catch (err) {
-    console.error("OAuth authorization alert email failed:", err?.message || err);
-  }
-}
-
 // ---------- Newsletter ("new updates and things") ----------
 async function sendNewsletterEmail(to, subject, bodyText) {
   await sendMailWithLogging({
@@ -652,7 +624,6 @@ module.exports = {
   sendPasswordResetEmail,
   sendRegistrationAlertEmail,
   sendLoginAlertEmail,
-  sendOAuthAuthorizationAlertEmail,
   sendNewsletterEmail,
   sendMilestoneEmail,
   sendAIMail,

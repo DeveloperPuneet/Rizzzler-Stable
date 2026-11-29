@@ -140,12 +140,9 @@
       <h4>Account & Security</h4>
       <% if (typeof session !== 'undefined' && session.userId) { %>
         <a href="/dashboard/security">🔐 Security Dashboard</a>
-        <a href="/dashboard/oauth-apps">🔗 Connected Apps</a>
-        <a href="/developer-docs">🛠️ Developer Docs</a>
       <% } else { %>
         <a href="/login">Login</a>
         <a href="/register">Sign Up</a>
-        <a href="/developer-docs">Developer Docs</a>
       <% } %>
     </div>
     <div class="rz-footer-links-col">

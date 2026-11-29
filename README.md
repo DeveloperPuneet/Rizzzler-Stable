@@ -90,7 +90,6 @@ Additional visual settings include:
 - Unverified login guard with resend support
 - Forgot password and reset flow
 - OAuth login support for Google and GitHub (consumers)
-- **OAuth 2.0 provider** — Other apps can integrate "Login with Rizzzler" button
 - Account linking: same email across providers auto-links accounts
 - Legacy badge system for early users and creators
 
@@ -100,7 +99,6 @@ Additional visual settings include:
 - User management and analytics, including premium status and mail preference visibility
 - Admin controls for Rizz balances, assigning either premium plan, setting expiry or indefinite access, and enabling or disabling each user's newsletter, AI, and milestone mail
 - Premium users earn 4 Rizz per counted showcase view; standard users earn 2
-- OAuth application management and usage stats
 - Security controls and IP/device lockout protections
 - Mail tools for newsletters, milestone announcements, and AI-assisted messaging
 - Operational cleanup for stale users, visitors, and orphaned uploads
@@ -138,25 +136,6 @@ tests/           app-level validation and cleanup checks
 
 ---
 
-## � OAuth 2.0 Provider — "Login with Rizzzler"
-
-Rizzzler is an OAuth 2.0 provider. Other developers can integrate a "Login with Rizzzler" button into their apps, just like "Login with Google" or "Login with GitHub".
-
-### For Users
-- Sign up and log in to other apps using your Rizzzler account
-- Grant specific permissions (profile, email, avatar)
-- Manage connected apps in your dashboard at `/dashboard/oauth-apps`
-- Revoke access anytime
-
-### For Developers
-- Standard OAuth 2.0 Authorization Code flow
-- Endpoints: `/oauth/authorize`, `/oauth/token`, `/oauth/userinfo`
-- Scopes: `profile` (username, display name), `email`, `avatar`
-- Automatic account linking by email across providers
-
-### Getting Started
-See [OAUTH_PROVIDER.md](OAUTH_PROVIDER.md) for complete developer documentation with examples in Node.js, Python, and more.
-
 ---
 ## 🔐 Security, Privacy & Email Alerts
 
@@ -165,31 +144,20 @@ Rizzzler prioritizes user security with comprehensive privacy controls and autom
 ### Email Security Alerts
 - **Registration confirmation** — Email sent on account creation with device and location info
 - **Login notifications** — Every login triggers an email with device details and IP address
-- **App authorization alerts** — Email when a new app is authorized, with one-click revocation link
 - **Device detection** — New device logins are flagged for extra safety
-
-### Privacy & Data Sharing Controls
-- **View connected apps** — Dashboard shows all apps with access to your data at `/dashboard/oauth-apps`
-- **See what's shared** — Each app displays exactly which data it can access (profile, email, avatar)
-- **Revoke anytime** — Remove app access immediately from dashboard or email link (no login required)
-- **Last access tracking** — See when each app last accessed your account
 
 ### Security Dashboard
 Access your security dashboard at `/dashboard/security` to:
 - View recent login activity with device and location info
-- Monitor all apps with access to your data
 - Change your password
 - Access privacy settings and security tips
 - See active sessions
 
 ### Built-In Security Features
 - CSRF protection on all forms
-- One-time use authorization codes (10-minute expiry)
-- Auto-expiring access tokens (30-day expiry)
 - Secure password hashing with bcrypt
 - Email verification for account creation
 - Password reset flow with verification codes
-- OAuth 2.0 standard compliance
 
 For complete details, see [SECURITY_FEATURES.md](SECURITY_FEATURES.md).
 

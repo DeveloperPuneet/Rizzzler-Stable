@@ -13,7 +13,6 @@ router.get("/docs", showcaseController.documentation);
 router.get("/documentation", showcaseController.documentation);
 router.get("/faq", showcaseController.documentation);
 router.get("/spotlight-stories", asyncHandler(showcaseController.spotlightStories));
-router.get("/developer-docs", (req, res) => res.render("developer-docs"));
 router.get("/api/stats", asyncHandler(showcaseController.getStats));
 
 // Discovery pages — MUST stay above the "/:username" catch-all below, or
