@@ -305,6 +305,12 @@
   window.setTimeout(hide, 1800);
 })();
 </script>
-
+<% if (typeof adsEnabled !== 'undefined' && adsEnabled) { %>
+<script
+  src="https://cdn.apitiny.net/scripts/v2.0/main.js"
+  data-site-id="6b0bb1ae3ffa58ba48b7bb83"
+  data-test-mode="<%= process.env.APITINY_ADS_TEST_MODE || (process.env.NODE_ENV === 'production' ? 'false' : 'true') %>"
+  async></script>
+<% } %>
 </body>
 </html>

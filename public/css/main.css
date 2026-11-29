@@ -2651,6 +2651,18 @@ input[type="file"]:hover::file-selector-button {
   gap: 18px;
   margin-top: 40px;
 }
+.rz-ad-slot {
+  width: min(100% - 32px, 1180px);
+  min-height: 90px;
+  margin: 12px auto 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.rz-ad-slot [ta-ad-container] {
+  width: 100%;
+}
 .rz-page-link {
   padding: 10px 18px;
   border-radius: var(--radius);

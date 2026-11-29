@@ -21,6 +21,8 @@
     </div>
   </section>
 
+  <%- include('partials/ad-slot') %>
+
   <section class="rz-section rz-story-list-section" id="published-stories" aria-label="Published spotlight stories">
     <div class="rz-story-list-heading">
       <div>
@@ -59,4 +61,4 @@
   </section>
 </main>
 
-<%- include('partials/footer') %>
+<%- include('partials/footer', { adsEnabled: true }) %>
