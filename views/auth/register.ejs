@@ -21,23 +21,26 @@
         Sign up with GitHub
       </a>
     </div>
-    <div class="rz-auth-divider">or</div>
-
-    <form action="/register" method="POST" class="rz-form">
-      <label>Username
-        <input type="text" name="username" value="<%= old && old.username ? old.username : '' %>" required />
-      </label>
-      <label>Email
-        <input type="email" name="email" value="<%= old && old.email ? old.email : '' %>" required />
-      </label>
-      <label>Password
-        <input type="password" name="password" minlength="6" required />
-      </label>
-      <label>Confirm password
-        <input type="password" name="confirmPassword" minlength="6" required />
-      </label>
-      <button type="submit" class="rz-btn rz-btn-primary" style="text-align: center; display:flex; justify-content:center;">Create my page</button>
-    </form>
+    <% if (!settings || settings.emailRegistrationEnabled !== false) { %>
+      <div class="rz-auth-divider">or</div>
+      <form action="/register" method="POST" class="rz-form">
+        <label>Username
+          <input type="text" name="username" value="<%= old && old.username ? old.username : '' %>" required />
+        </label>
+        <label>Email
+          <input type="email" name="email" value="<%= old && old.email ? old.email : '' %>" required />
+        </label>
+        <label>Password
+          <input type="password" name="password" minlength="6" required />
+        </label>
+        <label>Confirm password
+          <input type="password" name="confirmPassword" minlength="6" required />
+        </label>
+        <button type="submit" class="rz-btn rz-btn-primary" style="text-align: center; display:flex; justify-content:center;">Create my page</button>
+      </form>
+    <% } else { %>
+      <p class="rz-muted">Email sign-up is disabled. You can still create an account with Google or GitHub.</p>
+    <% } %>
     <p class="rz-switch">Already have an account? <a href="/login">Login</a></p>
   </section>
 </div>

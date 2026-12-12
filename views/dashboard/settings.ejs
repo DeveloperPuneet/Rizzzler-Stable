@@ -1,38 +1,42 @@
 <% pageTitle = "Settings — Rizzzler" %>
 <% extraCss = "/css/showcase-base.css" %>
-<% dashboardCss = "/css/dashboard.css" %>
 <%- include('../partials/header') %>
 
 <div class="rz-settings-wrapper">
+  <div class="rz-settings-blob rz-settings-blob--1"></div>
+  <div class="rz-settings-blob rz-settings-blob--2"></div>
+
   <section class="rz-settings">
     <div class="rz-settings-intro">
       <div>
-        <p class="rz-settings-eyebrow">Account controls</p>
-        <h1>Make your page yours</h1>
-        <p class="rz-settings-sub">Update your profile, design, links, and preferences together. Your edits stay private until you save.</p>
+        <p class="rz-settings-eyebrow">Your page</p>
+        <h1>Customize your page</h1>
+        <p class="rz-settings-sub">Choose a look, add your details, and save everything together.</p>
       </div>
       <div class="rz-settings-badges">
         <span class="rz-status-pill <%= user.isActive === false ? '' : 'rz-status-pill--accent' %>"><%= user.isActive === false ? 'Paused' : 'Live' %></span>
+        <a href="/dashboard" class="rz-btn rz-btn-ghost rz-back-dashboard">Back to dashboard</a>
       </div>
     </div>
     <div class="rz-settings-guide" role="note">
       <strong>One save for your settings</strong>
-      <span>Profile, theme, links, audio choices, and email preferences are saved together. Image and audio file uploads are saved immediately when uploaded.</span>
+      <span>Change your profile, theme, links, audio choice, and email preferences, then use the save bar at the bottom. Uploads and account actions take effect immediately.</span>
     </div>
+    <nav class="rz-settings-nav" aria-label="Customize page sections">
+      <a href="#theme-section">Theme</a>
+      <a href="#profile-section">Profile</a>
+      <a href="#media-section">Photos</a>
+      <a href="#audio-section">Audio</a>
+      <a href="#email-section">Email</a>
+      <a href="/dashboard/security">Security</a>
+    </nav>
     <% if (typeof info !== 'undefined' && info) { %><p class="rz-info rz-info-animated"><%= info %></p><% } %>
     <% if (typeof error !== 'undefined' && error) { %><p class="rz-error"><%= error %></p><% } %>
-
-    <nav class="rz-customize-jump" aria-label="Customize page sections">
-      <a href="#theme-section">Theme</a>
-      <a href="#profile-section">Profile & links</a>
-      <a href="#media-section">Photos & audio</a>
-      <a href="#email-section">Email</a>
-      <a href="#account-section">Account</a>
-    </nav>
 
     <!-- Theme picker -->
     <div class="rz-panel rz-panel-glass" id="theme-section">
       <h2>Theme</h2>
+      <p class="rz-field-help">Choose a look to preview it. Your page updates after you save.</p>
       <div class="rz-theme-grid">
         <% themes.forEach(t => { %>
           <% const locked = !!t.premium && !isPremiumAccessActive; %>
@@ -48,7 +52,7 @@
       </div>
     </div>
 
-    <div class="rz-panel rz-panel-glass" id="premium-section">
+    <div class="rz-panel rz-panel-glass">
       <h2><img src="/images/coins.png" alt="Rizz" class="rz-coin-icon" /> Premium themes</h2>
       <% if (isPremiumAccessActive) { %>
         <p class="rz-muted">Premium active: <strong><%= user.premiumPlan || 'managed access' %></strong>. All premium themes are unlocked<% if (user.premiumUntil) { %> until <strong><%= new Date(user.premiumUntil).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %></strong><% } else { %> indefinitely<% } %>.</p>
@@ -73,8 +77,12 @@
         <div class="rz-panel rz-panel-glass" id="profile-section">
           <h2>📝 Profile</h2>
           <form action="/dashboard/settings" method="POST" class="rz-form" id="profileForm">
-            <input type="hidden" name="customizeForm" value="1" />
+            <input type="hidden" name="emailPreferencesForm" value="1" />
+            <input type="hidden" name="legacyBadgeForm" value="1" />
 
+            <details class="rz-customize-group" open>
+              <summary>Profile details <span>Photo, name, bio, and contact info</span></summary>
+              <div class="rz-customize-group-body">
             <label>Display name
               <input type="text" name="displayName" value="<%= user.displayName %>" maxlength="40" />
             </label>
@@ -91,8 +99,12 @@
             <label>Profession / role
               <input type="text" name="profession" value="<%= user.profession || '' %>" maxlength="80" placeholder="Optional" />
             </label>
+              </div>
+            </details>
 
-            <h3>✨ Visual styling</h3>
+            <details class="rz-customize-group">
+              <summary>Visual style <span>Decorations, title, and page motion</span></summary>
+              <div class="rz-customize-group-body">
             <label>Avatar decoration
               <select name="avatarEffect">
                 <% visuals.avatarEffects.forEach(effect => { %>
@@ -115,8 +127,12 @@
                 <% }) %>
               </select>
             </label>
+              </div>
+            </details>
 
-            <h3>🔗 Social links</h3>
+            <details class="rz-customize-group" open>
+              <summary>Links <span><%= user.links.length %> added</span></summary>
+              <div class="rz-customize-group-body">
             <div id="linksWrap">
               <% user.links.forEach((l, index) => { %>
                 <div class="rz-link-row">
@@ -127,18 +143,22 @@
                       <option value="<%= ic %>" <%= l.icon === ic ? 'selected' : '' %>><%= ic %></option>
                     <% }) %>
                   </select>
+                  <button type="button" class="rz-remove-link" aria-label="Remove <%= l.label %> link">Remove</button>
                 </div>
               <% }) %>
             </div>
             <button type="button" class="rz-btn rz-btn-ghost" id="addLinkBtn">+ Add link</button>
+              </div>
+            </details>
 
-            <h3>🏷️ Legacy badge</h3>
+            <details class="rz-customize-group" id="audio-section">
+              <summary>Audio & page options <span>Badge and background music</span></summary>
+              <div class="rz-customize-group-body">
             <label class="rz-checkbox">
               <input type="checkbox" name="showLegacyBadge" <%= user.showLegacyBadge ? 'checked' : '' %> value="true" />
               Show my join badge (#<%= user.legacyNumber || '-' %>) on my showcase page
             </label>
 
-            <h3>🎵 Audio</h3>
             <p class="rz-field-help">Choose one preset track, or upload your own below. Your custom upload and preset cannot be active at the same time.</p>
             <label>Background track
               <div class="rz-audio-picker-row">
@@ -162,8 +182,12 @@
               <input type="checkbox" name="audioLoop" <%= user.audio.loop ? 'checked' : '' %> />
               Loop
             </label>
+              </div>
+            </details>
 
-            <h3>📝 Showcase text</h3>
+            <details class="rz-customize-group">
+              <summary>Showcase text <span>Optional headings and story cards</span></summary>
+              <div class="rz-customize-group-body">
             <label>Hero eyebrow
               <input type="text" name="heroEyebrow" value="<%= user.showcaseText && user.showcaseText.heroEyebrow ? user.showcaseText.heroEyebrow : '' %>" maxlength="60" placeholder="Under the Moonlight" />
             </label>
@@ -184,11 +208,14 @@
               </label>
             </div>
 
+            <button type="submit" class="rz-btn rz-btn-primary rz-btn-glow rz-settings-save-inline" style="margin-top:16px;">Save all changes</button>
+              </div>
+            </details>
           </form>
 
           <div class="rz-upload-box">
             <h4>Custom audio upload</h4>
-            <p class="rz-field-help">This button uploads the selected file immediately. It does not use the Save page settings button.</p>
+            <p class="rz-field-help">Uploads take effect immediately and do not need the save button.</p>
             <% if (user.audio && user.audio.fileId) { %>
               <p class="rz-muted" style="margin-bottom:10px;">Custom audio loaded: <strong><%= user.audio.filename || 'uploaded-audio' %></strong></p>
               <audio controls preload="none" src="/file/<%= user.audio.fileId %>" style="width:100%; margin-bottom:10px;"></audio>
@@ -205,10 +232,10 @@
       </div>
 
       <!-- Right column: uploads -->
-      <div class="rz-settings-right" id="media-section">
+      <div class="rz-settings-right">
         <div class="rz-panel rz-panel-glass rz-live-preview-panel">
           <h2>👀 Live Preview</h2>
-          <p class="rz-muted rz-live-preview-copy">Updates instantly as you edit. Preview changes become public when you choose Save page settings.</p>
+          <p class="rz-muted rz-live-preview-copy">Preview updates as you edit. Your public page changes when you save.</p>
           <% const currentTheme = themes.find(t => t.key === user.theme) || themes[0]; %>
           <% const currentDecoration = visuals.avatarEffects.find(e => e.value === (user.avatarEffect || 'none')); %>
           <div class="rz-live-preview-phone" id="lpPhone" style="--lp-accent: <%= currentTheme.accent %>;">
@@ -241,9 +268,9 @@
           <p class="rz-muted rz-live-preview-effect-note" id="lpEffectNote"></p>
         </div>
 
-        <div class="rz-panel rz-panel-glass">
+        <div class="rz-panel rz-panel-glass" id="media-section">
           <h2>🖼️ Avatar</h2>
-          <p class="rz-field-help">Choose an image, then click Upload now. This is separate from Save page settings.</p>
+          <p class="rz-field-help">Choose an image and upload it now. Uploads take effect immediately.</p>
           <% if (user.avatar && user.avatar.fileId) { %>
             <img src="/file/<%= user.avatar.fileId %>" class="rz-preview rz-preview-round" />
           <% } %>
@@ -255,7 +282,7 @@
 
         <div class="rz-panel rz-panel-glass">
           <h2>🌄 Banner</h2>
-          <p class="rz-field-help">Choose an image, then click Upload now. This is separate from Save page settings.</p>
+          <p class="rz-field-help">Choose an image and upload it now. Uploads take effect immediately.</p>
           <% if (user.banner && user.banner.fileId) { %>
             <img src="/file/<%= user.banner.fileId %>" class="rz-preview rz-preview-wide" />
           <% } %>
@@ -312,9 +339,11 @@
     </div>
 
     <!-- ================= DANGER ZONE — always last on the page ================= -->
-    <div class="rz-panel rz-panel-glass rz-danger-zone" id="account-section">
-      <h2>⚠️ Account</h2>
-      <p class="rz-muted" style="margin-top:-8px;">Everything below affects your whole account — read twice, click once.</p>
+    <details class="rz-panel rz-panel-glass rz-danger-zone rz-account-details">
+      <summary class="rz-account-summary">
+        <span>Account actions</span>
+        <small>Pause your page, log out, or delete your account</small>
+      </summary>
 
       <div class="rz-account-card">
         <div>
@@ -348,12 +377,13 @@
           <button type="submit" class="rz-btn rz-btn-ghost rz-danger">Delete account</button>
         </form>
       </div>
-    </div>
+    </details>
   </section>
-  <div class="rz-save-bar" id="rzSaveBar">
-    <span class="rz-save-state" id="rzSaveState" role="status" aria-live="polite">All changes saved</span>
-    <button type="submit" form="profileForm" class="rz-btn rz-btn-primary" id="rzSaveButton" disabled>Save changes</button>
-  </div>
+</div>
+
+<div class="rz-save-bar" id="rzSaveBar" data-dirty="false" role="status" aria-live="polite">
+  <span class="rz-save-status" id="rzSaveStatus">All changes saved</span>
+  <button type="submit" form="profileForm" class="rz-btn rz-btn-primary rz-btn-glow" id="rzSaveButton">Save all changes</button>
 </div>
 
 <script id="rzVisualsData" type="application/json"><%- JSON.stringify({
@@ -372,8 +402,6 @@
   data.titleEffects.forEach(e => { titleEffectLabels[e.value] = e.value === 'none' ? '' : e.label + ' title effect (plays on your live page)'; });
 
   const form = document.getElementById('profileForm');
-  const saveState = document.getElementById('rzSaveState');
-  const saveButton = document.getElementById('rzSaveButton');
   const lpPhone = document.getElementById('lpPhone');
   const lpBanner = document.getElementById('lpBanner');
   const lpAvatarShell = document.getElementById('lpAvatarShell');
@@ -385,27 +413,11 @@
   const lpBadgeWrap = document.getElementById('lpBadgeWrap');
   const lpLinks = document.getElementById('lpLinks');
   const lpEffectNote = document.getElementById('lpEffectNote');
+  const saveBar = document.getElementById('rzSaveBar');
+  const saveStatus = document.getElementById('rzSaveStatus');
+  const saveButton = document.getElementById('rzSaveButton');
 
   const fallbackUsername = lpUsername ? lpUsername.textContent.replace(/^@/, '') : '';
-  let isSubmitting = false;
-
-  function isDirty() {
-    return Array.from(form.elements).some((field) => {
-      if (!field.name || field.disabled || field.type === 'hidden' || field.type === 'submit' || field.type === 'button') return false;
-      if (field.type === 'checkbox' || field.type === 'radio') return field.checked !== field.defaultChecked;
-      if (field.tagName === 'SELECT') {
-        return Array.from(field.options).some((option) => option.selected !== option.defaultSelected);
-      }
-      return field.value !== field.defaultValue;
-    });
-  }
-
-  function updateSaveState() {
-    const dirty = isDirty();
-    saveButton.disabled = !dirty;
-    saveState.textContent = dirty ? 'You have unsaved changes' : 'All changes saved';
-    document.getElementById('rzSaveBar').classList.toggle('rz-save-bar--dirty', dirty);
-  }
 
   function updateName() {
     const input = form.querySelector('input[name="displayName"]');
@@ -428,12 +440,13 @@
 
   function updateTheme() {
     const checked = document.querySelector('input[name="theme"]:checked');
+    document.querySelectorAll('.rz-theme-option').forEach((option) => {
+      const radio = option.querySelector('input[name="theme"]');
+      option.classList.toggle('rz-theme-selected', !!radio && radio.checked);
+    });
     if (!checked) return;
     const accent = themeAccents[checked.value];
     if (accent && lpPhone) lpPhone.style.setProperty('--lp-accent', accent);
-    document.querySelectorAll('input[name="theme"]').forEach((radio) => {
-      radio.closest('.rz-theme-option').classList.toggle('rz-theme-selected', radio.checked);
-    });
   }
 
   function updateAvatarEffect() {
@@ -472,6 +485,29 @@
     });
   }
 
+  function getFormState() {
+    return JSON.stringify(Array.from(form.elements)
+      .filter((element) => element.name)
+      .map((element) => [element.name, element.type === 'checkbox' || element.type === 'radio' ? element.checked : element.value]));
+  }
+
+  let savedFormState = getFormState();
+  function updateSaveState() {
+    const isDirty = getFormState() !== savedFormState;
+    saveBar.dataset.dirty = String(isDirty);
+    saveStatus.textContent = isDirty ? 'You have unsaved changes' : 'All changes saved';
+    saveButton.disabled = !isDirty;
+  }
+  updateSaveState();
+  const linksWrap = document.getElementById('linksWrap');
+  if (linksWrap) linksWrap.addEventListener('click', (event) => {
+    const removeButton = event.target.closest('.rz-remove-link');
+    if (!removeButton) return;
+    removeButton.closest('.rz-link-row').remove();
+    updateLinks();
+    updateSaveState();
+  });
+
   function previewImageFile(input, applyFn) {
     input.addEventListener('change', () => {
       const file = input.files && input.files[0];
@@ -509,37 +545,36 @@
       updateName();
       updateBio();
       updateLinks();
+      updateSaveState();
     });
     form.addEventListener('change', () => {
       updateLegacyBadge();
       updateAvatarEffect();
       updateTitleEffect();
-    });
-  }
-  document.addEventListener('input', (event) => {
-    if (event.target.form === form) updateSaveState();
-  });
-  document.addEventListener('change', (event) => {
-    if (event.target.form === form) {
       updateTheme();
       updateSaveState();
-    }
+    });
+    form.addEventListener('submit', () => {
+      saveButton.disabled = true;
+      saveStatus.textContent = 'Saving your changes…';
+      window.removeEventListener('beforeunload', warnBeforeLeaving);
+    });
+  }
+  document.querySelectorAll('[form="profileForm"]').forEach((control) => {
+    control.addEventListener('input', updateSaveState);
+    control.addEventListener('change', updateSaveState);
   });
-  window.addEventListener('beforeunload', (event) => {
-    if (isSubmitting || !isDirty()) return;
+  document.querySelectorAll('input[name="theme"]').forEach(radio => radio.addEventListener('change', updateTheme));
+
+  function warnBeforeLeaving(event) {
+    if (getFormState() === savedFormState) return;
     event.preventDefault();
     event.returnValue = '';
-  });
-  form.addEventListener('submit', () => {
-    isSubmitting = true;
-    saveButton.disabled = true;
-    saveState.textContent = 'Saving your changes…';
-  });
-  document.getElementById('addLinkBtn').addEventListener('click', () => window.setTimeout(updateSaveState, 0));
+  }
+  window.addEventListener('beforeunload', warnBeforeLeaving);
 
   // Initialize effect note on load
   updateTitleEffect();
-  updateSaveState();
 })();
 </script>
 <script>
@@ -619,7 +654,9 @@
 })();
 </script>
 <script>
-  document.getElementById('addLinkBtn').addEventListener('click', () => {
+  const linksWrap = document.getElementById('linksWrap');
+  const addLinkButton = document.getElementById('addLinkBtn');
+  if (addLinkButton && linksWrap) addLinkButton.addEventListener('click', () => {
     const wrap = document.getElementById('linksWrap');
     const row = document.createElement('div');
     row.className = 'rz-link-row';
@@ -636,8 +673,10 @@
         <option value="github">github</option>
         <option value="website" selected>website</option>
         <option value="other">other</option>
-      </select>`;
+      </select>
+      <button type="button" class="rz-remove-link" aria-label="Remove link">Remove</button>`;
     wrap.appendChild(row);
+    row.querySelector('input[name="linkLabel"]').focus();
   });
 </script>
 

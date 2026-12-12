@@ -45,9 +45,6 @@
       <% if (typeof extraCss !=='undefined' && extraCss) { %>
         <link rel="stylesheet" href="<%= extraCss %>" />
         <% } %>
-      <% if (typeof dashboardCss !=='undefined' && dashboardCss) { %>
-        <link rel="stylesheet" href="<%= dashboardCss %>" />
-        <% } %>
           <!-- Loaded after the stylesheet so it never competes with CSS for
                bandwidth on the critical rendering path; still async so it
                doesn't block parsing either way. -->

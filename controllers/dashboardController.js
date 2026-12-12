@@ -211,6 +211,9 @@ exports.updateProfile = async (req, res) => {
       momentTitle2,
       momentBlurb1,
       momentBlurb2,
+      emailNewsletter,
+      emailAiMail,
+      emailMilestone,
     } = req.body;
 
     // ---- Server-side validation against the shared registry ----
@@ -265,14 +268,14 @@ exports.updateProfile = async (req, res) => {
     if (location !== undefined) user.location = clampText(location, 80);
     if (profession !== undefined) user.profession = clampText(profession, 80);
 
-    if (req.body.hasOwnProperty("showLegacyBadge") || req.body.customizeForm === "1") {
+    if (req.body.legacyBadgeForm === "1") {
       user.showLegacyBadge = showLegacyBadge === "on" || showLegacyBadge === "true";
     }
 
-    if (req.body.customizeForm === "1") {
-      user.emailPreferences.newsletter = req.body.emailNewsletter === "on" || req.body.emailNewsletter === "true";
-      user.emailPreferences.aiMail = req.body.emailAiMail === "on" || req.body.emailAiMail === "true";
-      user.emailPreferences.milestoneEmails = req.body.emailMilestone === "on" || req.body.emailMilestone === "true";
+    if (req.body.emailPreferencesForm === "1") {
+      user.emailPreferences.newsletter = emailNewsletter === "on" || emailNewsletter === "true";
+      user.emailPreferences.aiMail = emailAiMail === "on" || emailAiMail === "true";
+      user.emailPreferences.milestoneEmails = emailMilestone === "on" || emailMilestone === "true";
     }
 
     if (req.body.hasOwnProperty("audioKey") || req.body.hasOwnProperty("audioAutoplay") || req.body.hasOwnProperty("audioLoop")) {
@@ -339,6 +342,7 @@ exports.updateProfile = async (req, res) => {
     res.redirect("/dashboard/settings?error=1");
   }
 };
+
 // Generic helper to swap out a single-image field (avatar/banner), deleting
 // the old file via the storage router (which resolves the correct cluster
 // regardless of how many are configured).

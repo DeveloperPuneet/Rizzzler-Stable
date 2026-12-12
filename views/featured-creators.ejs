@@ -9,8 +9,6 @@
   <%- include('partials/discover-tabs', { active: 'featured' }) %>
 </section>
 
-<%- include('partials/ad-slot') %>
-
 <section class="rz-section rz-discover-grid-section">
   <% if (profiles.length) { %>
     <div class="rz-profile-grid">
@@ -37,4 +35,4 @@
   </div>
 </section>
 
-<%- include('partials/footer', { adsEnabled: true }) %>
+<%- include('partials/footer') %>

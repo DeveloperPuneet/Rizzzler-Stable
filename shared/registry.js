@@ -128,6 +128,20 @@ const THEMES = [
     creditsTagline: "forged in the storm",
   },
   {
+    key: "halloween",
+    label: "Halloween",
+    desc: "Haunted darkness, creepy webs, glowing pumpkins, spiders, and lightning flashes",
+    css: "/css/themes/halloween.css",
+    accent: "#ff7518",
+    heroEyebrow: "Enter If You Dare",
+    grandWords: ["Haunted", "Cursed", "Midnight", "Unseen"],
+    storyBlurbs: [
+      "A little darkness, a few strange sounds, and a story that stays with you.",
+      "Pumpkin light cuts through the fog. Something moves beyond the frame.",
+    ],
+    creditsTagline: "haunted after midnight",
+  },
+  {
     key: "darknights",
     label: "Dark Nights",
     desc: "Neon synthwave grid, glass terminal panels, electric violet + cyan glitch",

@@ -3,6 +3,7 @@ const User = require("../models/User");
 const { getNextSequence } = require("../models/Counter");
 const { sendVerificationEmail, sendPasswordResetEmail, sendRegistrationAlertEmail, sendLoginAlertEmail } = require("../config/mailer");
 const SecurityEvent = require("../models/SecurityEvent");
+const { getSettings } = require("../models/Settings");
 const { getClientIp } = require("../middlewares/visitorTracker");
 const UAParser = require("ua-parser-js");
 
@@ -40,8 +41,14 @@ function getOsInfo(userAgent) {
 }
 
 // ---------- GET pages ----------
-exports.getRegister = (req, res) => res.render("auth/register", { error: null, old: {} });
-exports.getLogin = (req, res) => res.render("auth/login", { error: null, old: {} });
+exports.getRegister = async (req, res) => {
+  const settings = await getSettings();
+  res.render("auth/register", { error: null, old: {}, settings });
+};
+exports.getLogin = async (req, res) => {
+  const settings = await getSettings();
+  res.render("auth/login", { error: null, old: {}, settings });
+};
 exports.getVerify = async (req, res) => {
   if (!req.session.pendingUserId) return res.redirect("/login");
   const info = req.session.verifyInfo || null;
@@ -58,19 +65,29 @@ exports.getReset = async (req, res) => {
 
 // ---------- Register ----------
 exports.postRegister = async (req, res) => {
+  const settings = await getSettings();
+  if (!settings.emailRegistrationEnabled) {
+    return res.render("auth/register", {
+      error: "Email sign-up is currently disabled. You can still sign up with Google or GitHub.",
+      old: {},
+      settings,
+    });
+  }
+
   try {
     const { email, username, password, confirmPassword } = req.body;
 
     if (!email || !username || !password) {
-      return res.render("auth/register", { error: "All fields are required.", old: req.body });
+      return res.render("auth/register", { error: "All fields are required.", old: req.body, settings });
     }
     if (password !== confirmPassword) {
-      return res.render("auth/register", { error: "Passwords do not match.", old: req.body });
+      return res.render("auth/register", { error: "Passwords do not match.", old: req.body, settings });
     }
     if (!/^[a-z0-9_]{3,20}$/.test(username.toLowerCase())) {
       return res.render("auth/register", {
         error: "Username must be 3-20 chars: letters, numbers, underscore only.",
         old: req.body,
+        settings,
       });
     }
 
@@ -81,6 +98,7 @@ exports.postRegister = async (req, res) => {
       return res.render("auth/register", {
         error: "Email or username already in use.",
         old: req.body,
+        settings,
       });
     }
 
@@ -113,7 +131,7 @@ exports.postRegister = async (req, res) => {
     res.redirect("/verify");
   } catch (err) {
     console.error(err);
-    res.render("auth/register", { error: "Something went wrong. Try again.", old: req.body });
+    res.render("auth/register", { error: "Something went wrong. Try again.", old: req.body, settings });
   }
 };
 
@@ -188,6 +206,15 @@ exports.resendVerify = async (req, res) => {
 
 // ---------- Login ----------
 exports.postLogin = async (req, res) => {
+  const settings = await getSettings();
+  if (!settings.emailLoginEnabled) {
+    return res.render("auth/login", {
+      error: "Email login is currently disabled. You can still sign in with Google or GitHub.",
+      old: {},
+      settings,
+    });
+  }
+
   try {
     const { email, password } = req.body;
     const user = await User.findOne({ email: (email || "").toLowerCase() });
@@ -200,7 +227,7 @@ exports.postLogin = async (req, res) => {
         userAgent: req.headers["user-agent"],
         path: req.originalUrl,
       }).catch(() => {});
-      return res.render("auth/login", { error: "Invalid email or password.", old: req.body });
+      return res.render("auth/login", { error: "Invalid email or password.", old: req.body, settings });
     }
 
     // Unverified user logging in -> resend a fresh code, send to verify page
@@ -230,7 +257,7 @@ exports.postLogin = async (req, res) => {
     res.redirect("/dashboard");
   } catch (err) {
     console.error(err);
-    res.render("auth/login", { error: "Something went wrong. Try again.", old: req.body });
+    res.render("auth/login", { error: "Something went wrong. Try again.", old: req.body, settings });
   }
 };
 
@@ -246,12 +273,14 @@ exports.logout = (req, res) => {
 // redirect to /dashboard — rather than using passport.session(), so the
 // rest of the app (which reads req.session.userId directly everywhere)
 // doesn't need to know OAuth exists at all.
-exports.oauthCallback = (req, res) => (err, user) => {
+exports.oauthCallback = (req, res) => async (err, user) => {
   if (err || !user) {
     console.error("OAuth login failed:", err ? err.message : "no user returned");
+    const settings = await getSettings();
     return res.render("auth/login", {
       error: err && err.oauthNoEmail ? err.message : "Login with that provider failed. Please try again.",
       old: {},
+      settings,
     });
   }
   req.session.userId = user._id.toString();

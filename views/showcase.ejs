@@ -20,7 +20,7 @@
   <meta name="theme-color" content="#06060e" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet" />
   <meta name="description" content="<%= typeof metaDescription !== 'undefined' && metaDescription ? metaDescription : 'A stylish Rizzzler showcase page with links, media, and a custom theme.' %>" />
   <meta name="keywords" content="<%= typeof metaKeywords !== 'undefined' && metaKeywords ? metaKeywords : 'Rizzzler, showcase page, profile links' %>" />
   <meta property="og:type" content="profile" />
@@ -223,7 +223,7 @@
   >
     <source src="<%= audioUrl %>" type="<%= audioMimeMap[audioExt] || 'audio/mpeg' %>" />
   </audio>
-  <button type="button" class="rz-sound-toggle" id="rzSoundToggle" aria-label="Toggle sound" title="Toggle sound"><span class="material-symbols-rounded rz-sound-icon" aria-hidden="true">volume_up</span><span class="rz-sound-label">Sound on</span></button>
+  <button type="button" class="rz-sound-toggle" id="rzSoundToggle" aria-label="Toggle sound" title="Toggle sound"><span class="material-symbols-rounded rz-sound-icon" aria-hidden="true">volume_up</span></button>
 <% } %>
 
 <script>
@@ -361,37 +361,36 @@
   const soundLabel = soundToggle && soundToggle.querySelector('.rz-sound-label');
   const setSoundState = (isPlaying) => {
     if (!soundToggle) return;
-    soundToggle.setAttribute('aria-label', isPlaying ? 'Turn sound off' : 'Turn sound on');
-    soundToggle.title = isPlaying ? 'Turn sound off' : 'Turn sound on';
+    soundToggle.setAttribute('aria-pressed', String(isPlaying));
     if (soundIcon) soundIcon.textContent = isPlaying ? 'volume_up' : 'volume_off';
-    if (soundLabel) soundLabel.textContent = isPlaying ? 'Sound on' : 'Sound off';
   };
   if (bgAudio) {
     bgAudio.addEventListener('error', () => {
       if (soundToggle) soundToggle.style.display = 'none';
     }, true);
 
+    bgAudio.addEventListener('play', () => {
+      if (soundToggle) soundToggle.classList.remove('rz-needs-tap');
+      setSoundState(true);
+    });
+    bgAudio.addEventListener('pause', () => setSoundState(false));
+
     const tryPlay = () => {
       bgAudio.volume = 0.4;
       bgAudio.play().then(() => {
-        if (soundToggle) { soundToggle.classList.remove('rz-needs-tap'); setSoundState(true); }
+        if (soundToggle) soundToggle.classList.remove('rz-needs-tap');
       }).catch(() => {
         if (soundToggle) { soundToggle.classList.add('rz-needs-tap'); setSoundState(false); }
       });
     };
     tryPlay();
-    window.addEventListener('pointerdown', tryPlay, { once: true });
-    window.addEventListener('keydown', tryPlay, { once: true });
-    window.addEventListener('load', tryPlay, { once: true });
-    setTimeout(tryPlay, 1000);
 
     if (soundToggle) {
       soundToggle.addEventListener('click', () => {
         if (bgAudio.paused) {
-          bgAudio.play().then(() => { setSoundState(true); soundToggle.classList.remove('rz-needs-tap'); }).catch(() => {});
+          tryPlay();
         } else {
           bgAudio.pause();
-          setSoundState(false);
         }
       });
     }

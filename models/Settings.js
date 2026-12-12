@@ -15,6 +15,8 @@ const settingsSchema = new mongoose.Schema(
     newsletterEnabled: { type: Boolean, default: false },
     milestoneEnabled: { type: Boolean, default: true },
     aiMailEnabled: { type: Boolean, default: false },
+    emailRegistrationEnabled: { type: Boolean, default: true },
+    emailLoginEnabled: { type: Boolean, default: true },
 
     // ---- Newsletter ----
     lastNewsletterSubject: { type: String, default: "" },

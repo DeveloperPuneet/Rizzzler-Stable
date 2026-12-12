@@ -21,17 +21,20 @@
         Continue with GitHub
       </a>
     </div>
-    <div class="rz-auth-divider">or</div>
-
-    <form action="/login" method="POST" class="rz-form">
-      <label>Email
-        <input type="email" name="email" value="<%= old && old.email ? old.email : '' %>" required />
-      </label>
-      <label>Password
-        <input type="password" name="password" required />
-      </label>
-      <button type="submit" class="rz-btn rz-btn-primary" style="text-align: center; display:flex; justify-content:center;">Login</button>
-    </form>
+    <% if (!settings || settings.emailLoginEnabled !== false) { %>
+      <div class="rz-auth-divider">or</div>
+      <form action="/login" method="POST" class="rz-form">
+        <label>Email
+          <input type="email" name="email" value="<%= old && old.email ? old.email : '' %>" required />
+        </label>
+        <label>Password
+          <input type="password" name="password" required />
+        </label>
+        <button type="submit" class="rz-btn rz-btn-primary" style="text-align: center; display:flex; justify-content:center;">Login</button>
+      </form>
+    <% } else { %>
+      <p class="rz-muted">Email login is disabled. Sign in with Google or GitHub.</p>
+    <% } %>
     <p class="rz-switch">
       <a href="/forgot-password">Forgot password?</a> · No account? <a href="/register">Sign up</a>
     </p>

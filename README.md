@@ -2,9 +2,7 @@
 
 Rizzzler is a creator showcase and personal-brand platform built for people who want a premium public identity without building a custom website from scratch. Every user gets a public profile at `/username` with a customizable theme, social links, media, stories, bio, and brand styling that feels closer to a real digital portfolio than a basic link-in-bio.
 
-Profile demo: https://www.rizzzler.work.gd/rizzzler <br>
-
-Rizzzler Github account: https://github.com/rizzzler-official
+Profile demo: https://www.rizzzler.work.gd/rizzzler
 
 ## Showcase examples
 
@@ -136,7 +134,6 @@ tests/           app-level validation and cleanup checks
 
 ---
 
----
 ## 🔐 Security, Privacy & Email Alerts
 
 Rizzzler prioritizes user security with comprehensive privacy controls and automatic security notifications.
@@ -159,7 +156,9 @@ Access your security dashboard at `/dashboard/security` to:
 - Email verification for account creation
 - Password reset flow with verification codes
 
-For complete details, see [SECURITY_FEATURES.md](SECURITY_FEATURES.md).
+## Advertising
+
+The API Tiny ad script is enabled on Explore, Featured Creators, Trending Developers, Spotlight Stories, and Docs/FAQ pages only. Ad slots are intentionally excluded from the landing page, creator profiles, customization and account pages, authentication, admin, and legal pages. Set `APITINY_TEST_MODE=true` locally to request demo ads; it defaults to `false`.
 
 ---
 ## �🚀 Setup

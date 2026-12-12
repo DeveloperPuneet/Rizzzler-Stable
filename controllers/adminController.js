@@ -455,6 +455,8 @@ exports.postToggles = async (req, res) => {
   settings.newsletterEnabled = req.body.newsletterEnabled === "on";
   settings.milestoneEnabled = req.body.milestoneEnabled === "on";
   settings.aiMailEnabled = req.body.aiMailEnabled === "on";
+  settings.emailRegistrationEnabled = req.body.emailRegistrationEnabled === "on";
+  settings.emailLoginEnabled = req.body.emailLoginEnabled === "on";
   if (typeof req.body.aiMailPrompt === "string" && req.body.aiMailPrompt.trim()) {
     settings.aiMailPrompt = req.body.aiMailPrompt.trim().slice(0, 2000);
   }

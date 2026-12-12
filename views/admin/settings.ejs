@@ -53,6 +53,28 @@
     </label>
   </div>
 
+  <div class="rz-admin-toggle-row">
+    <div>
+      <h3>4. Email sign-up form</h3>
+      <p class="rz-muted">Allow account creation with email and password. Google and GitHub sign-up stay available.</p>
+    </div>
+    <label class="rz-switch">
+      <input type="checkbox" name="emailRegistrationEnabled" <%= settings.emailRegistrationEnabled ? 'checked' : '' %> />
+      <span class="rz-switch-track"></span>
+    </label>
+  </div>
+
+  <div class="rz-admin-toggle-row">
+    <div>
+      <h3>5. Email login form</h3>
+      <p class="rz-muted">Allow sign-in with email and password. Google and GitHub login stay available.</p>
+    </div>
+    <label class="rz-switch">
+      <input type="checkbox" name="emailLoginEnabled" <%= settings.emailLoginEnabled ? 'checked' : '' %> />
+      <span class="rz-switch-track"></span>
+    </label>
+  </div>
+
   <label>AI mail prompt <small class="rz-muted">(sent to Mistral AI — customize the vibe)</small>
     <textarea name="aiMailPrompt" rows="4"><%= settings.aiMailPrompt %></textarea>
   </label>

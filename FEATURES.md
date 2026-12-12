@@ -1,6 +1,6 @@
 # Rizzzler Features — Complete Documentation
 
-Rizzzler is a creator showcase and personal-brand platform. This document describes the features available to users and admins.
+Rizzzler is a creator showcase and personal-brand platform. This document describes the features available to Rizzzler users and admins.
 
 ## Table of Contents
 
@@ -11,6 +11,7 @@ Rizzzler is a creator showcase and personal-brand platform. This document descri
 5. [Messaging & Community](#messaging--community)
 6. [Premium Features](#premium-features)
 7. [Admin Features](#admin-features)
+8. [Platform Endpoints](#platform-endpoints)
 
 ---
 
@@ -191,7 +192,6 @@ Customizable link section with:
 - Select theme and visual effects
 - Upload/select custom audio
 - Edit showcase moments
-- Save profile, theme, audio choices, and email preferences together with one save action
 
 ### Email Preferences
 - Newsletter opt-in/out
@@ -289,7 +289,7 @@ Customizable link section with:
 
 ---
 
-## Platform Interfaces
+## Platform Endpoints
 
 ### API
 
@@ -383,8 +383,8 @@ GOOGLE_CLIENT_ID/SECRET — Gmail API for email
 BREVO_API_KEY — Brevo email service (fallback)
 SMTP_* — Raw SMTP fallback
 
-GOOGLE_OAUTH_CLIENT_ID/SECRET — Google sign-in
-GITHUB_CLIENT_ID/SECRET — GitHub sign-in
+GOOGLE_OAUTH_CLIENT_ID/SECRET — Google OAuth provider
+GITHUB_CLIENT_ID/SECRET — GitHub OAuth provider
 
 ADMIN_PASSWORD — Admin panel access
 MISTRAL_API_KEY — AI mail generation
@@ -406,7 +406,7 @@ MISTRAL_API_KEY — AI mail generation
 ### Database Indexing
 - Indexed on frequently queried fields
 - Compound indexes for multi-field queries
-- TTL indexes for auto-expiring session documents
+- TTL indexes for auto-expiring documents (sessions, tokens, codes)
 
 ### Rate Limiting
 - Global rate limiter (per IP)

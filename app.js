@@ -29,6 +29,7 @@ const { visitorTracker } = require("./middlewares/visitorTracker");
 const { ipAccessControl } = require("./middlewares/ipAccessControl");
 const { globalLimiter, authLimiter } = require("./middlewares/rateLimiter");
 const { renderProfileText } = require("./config/mailer");
+const { isAdPage } = require("./config/adPolicy");
 
 const app = express();
 
@@ -126,6 +127,8 @@ app.use((req, res, next) => {
   res.locals.baseUrl = baseUrl;
   res.locals.currentUrl = `${baseUrl}${req.originalUrl}`;
   res.locals.canonicalUrl = res.locals.currentUrl;
+  res.locals.showAds = isAdPage(req.path);
+  res.locals.adTestMode = process.env.APITINY_TEST_MODE === "true";
   res.locals.navUser = null;
   res.locals.navUnreadCount = 0;
   next();

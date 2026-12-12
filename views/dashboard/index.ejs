@@ -1,31 +1,32 @@
 <% pageTitle = "Dashboard — Rizzzler" %>
-<% dashboardCss = "/css/dashboard.css" %>
 <%- include('../partials/header') %>
 
 <div class="rz-dash-wrapper">
-  <!-- hero -->
   <section class="rz-dash-hero">
     <div class="rz-dash-hero-content">
-      <h1><%= greeting %>, <%= user.displayName || user.username %> 👋</h1>
-      <p class="rz-muted">
+      <p class="rz-settings-eyebrow"><%= greeting %></p>
+      <h1>Welcome, <%= user.displayName || user.username %></h1>
+      <p class="rz-muted rz-dash-status">
+        <span class="rz-status-dot <%= user.isActive === false ? 'is-paused' : '' %>"></span>
         <% if (user.isActive === false) { %>
-          Your Rizzzler page is currently <strong>paused</strong> — only you can see this preview.
+          Your page is paused and only visible to you.
         <% } else { %>
-          Your Rizzzler page is live and ready to share.
+          Your page is live. Share it anywhere.
         <% } %>
       </p>
-      <div class="rz-link-box">
-        <a href="/<%= user.username %>" target="_blank"><%= baseUrl %>/<%= user.username %></a>
+      <div class="rz-link-box rz-dash-link-box">
+        <a href="/<%= user.username %>" target="_blank" rel="noopener noreferrer" id="rzPublicPageLink"><%= baseUrl %>/<%= user.username %></a>
         <% if (user.showLegacyBadge && user.legacyNumber) { %>
           <span class="rz-badge">#<%= user.legacyNumber %></span>
         <% } %>
+        <button type="button" class="rz-btn rz-btn-ghost rz-copy-link" id="rzCopyPageLink" data-copy-url="<%= baseUrl %>/<%= user.username %>">Copy link</button>
+        <span class="rz-copy-status" id="rzCopyStatus" aria-live="polite"></span>
       </div>
       <div class="rz-dash-hero-actions">
-        <a href="/<%= user.username %>" target="_blank" class="rz-btn rz-btn-ghost rz-btn-glow">View my page ↗</a>
-        <a href="/dashboard/settings" class="rz-btn rz-btn-primary rz-btn-glow">Customize</a>
+        <a href="/dashboard/settings" class="rz-btn rz-btn-primary rz-btn-glow">Customize page</a>
+        <a href="/<%= user.username %>" target="_blank" rel="noopener noreferrer" class="rz-btn rz-btn-ghost">View live page <span aria-hidden="true">↗</span></a>
       </div>
     </div>
-    <!-- mini preview of own page (static mockup) -->
     <div class="rz-dash-preview">
       <div class="rz-dash-preview-card">
         <div class="rz-dash-preview-banner" <% if (user.banner && user.banner.fileId) { %>style="background-image:url('/file/<%= user.banner.fileId %>')"<% } %>></div>
@@ -47,23 +48,53 @@
     </div>
   </section>
 
-  <!-- Stats grid -->
+  <%
+    const setupSteps = [
+      { label: 'Add a profile photo', done: !!(user.avatar && user.avatar.fileId), href: '/dashboard/settings#media-section' },
+      { label: 'Write a short bio', done: !!user.bio, href: '/dashboard/settings#profile-section' },
+      { label: 'Add your first link', done: user.links.length > 0, href: '/dashboard/settings#profile-section' },
+    ];
+    const setupComplete = setupSteps.filter((step) => step.done).length;
+    const setupPercent = Math.round((setupComplete / setupSteps.length) * 100);
+  %>
+  <section class="rz-dash-setup" aria-labelledby="rzSetupHeading">
+    <div class="rz-dash-setup-heading">
+      <div>
+        <p class="rz-settings-eyebrow">Getting started</p>
+        <h2 id="rzSetupHeading"><%= setupComplete === setupSteps.length ? 'Your page is ready' : 'Make your page yours' %></h2>
+      </div>
+      <span class="rz-dash-setup-count"><%= setupComplete %> of <%= setupSteps.length %> done</span>
+    </div>
+    <div class="rz-dash-progress" role="progressbar" aria-label="Profile setup progress" aria-valuenow="<%= setupPercent %>" aria-valuemin="0" aria-valuemax="100">
+      <span style="width:<%= setupPercent %>%"></span>
+    </div>
+    <div class="rz-dash-setup-steps">
+      <% setupSteps.forEach((step) => { %>
+        <a href="<%= step.href %>" class="rz-dash-setup-step <%= step.done ? 'is-done' : '' %>">
+          <span class="rz-dash-step-check" aria-hidden="true"><%= step.done ? '✓' : '' %></span>
+          <span><%= step.label %></span>
+          <% if (!step.done) { %><span class="rz-dash-step-arrow" aria-hidden="true">→</span><% } %>
+        </a>
+      <% }) %>
+    </div>
+  </section>
+
   <section class="rz-dash-grid">
-    <div class="rz-card rz-card-glow">
+    <a href="/dashboard/settings#theme-section" class="rz-card rz-card-glow rz-dash-summary-card">
       <h3>Current theme</h3>
       <p><%= themes.find(t => t.key === user.theme)?.label || 'Moonlight' %></p>
       <small class="rz-muted">Switch anytime in settings</small>
-    </div>
-    <div class="rz-card rz-card-glow">
+    </a>
+    <a href="/dashboard/settings#profile-section" class="rz-card rz-card-glow rz-dash-summary-card">
       <h3>Links</h3>
       <p><%= user.links.length %> added</p>
       <small class="rz-muted">Socials, projects, etc.</small>
-    </div>
-    <div class="rz-card rz-card-glow">
+    </a>
+    <a href="/dashboard/settings#media-section" class="rz-card rz-card-glow rz-dash-summary-card">
       <h3>Photos</h3>
       <p><%= user.showcaseImages.length %> / 2</p>
       <small class="rz-muted">Showcase gallery</small>
-    </div>
+    </a>
     <div class="rz-card rz-card-glow">
       <h3>Profile views</h3>
       <p><%= user.profileViews || 0 %></p>
@@ -71,12 +102,11 @@
     </div>
   </section>
 
-  <!-- Your stats -->
   <section class="rz-stats-panel" id="rzStatsPanel">
     <div class="rz-stats-header">
       <div>
-        <h2>Your stats</h2>
-        <p class="rz-muted">How your page has been doing lately — updated in real time.</p>
+        <h2>Page performance</h2>
+        <p class="rz-muted">A quick look at how people find and view your page.</p>
       </div>
     </div>
 
@@ -135,6 +165,34 @@
   const chartEl = document.getElementById('rzStatsChart');
   const devicesEl = document.getElementById('rzStatsDevices');
   const referrersEl = document.getElementById('rzStatsReferrers');
+  const copyButton = document.getElementById('rzCopyPageLink');
+  const copyStatus = document.getElementById('rzCopyStatus');
+
+  if (copyButton && copyStatus) {
+    copyButton.addEventListener('click', async () => {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(copyButton.dataset.copyUrl);
+        } else {
+          const input = document.createElement('textarea');
+          input.value = copyButton.dataset.copyUrl;
+          input.setAttribute('readonly', '');
+          input.style.position = 'fixed';
+          input.style.opacity = '0';
+          document.body.appendChild(input);
+          input.select();
+          const copied = document.execCommand('copy');
+          input.remove();
+          if (!copied) throw new Error('Clipboard copy was rejected');
+        }
+        copyButton.textContent = 'Copied';
+        copyStatus.textContent = 'Page link copied to clipboard.';
+        window.setTimeout(() => { copyButton.textContent = 'Copy link'; }, 1800);
+      } catch (error) {
+        copyStatus.textContent = 'Could not copy automatically. Select the page URL and copy it manually.';
+      }
+    });
+  }
 
   function formatDuration(seconds) {
     if (!seconds && seconds !== 0) return '—';

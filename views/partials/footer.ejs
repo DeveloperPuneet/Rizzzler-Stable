@@ -100,6 +100,11 @@
 
 }
 </style>
+<% if (typeof showAds !== 'undefined' && showAds) { %>
+  <div class="rz-ad-slot" aria-label="Advertisement">
+    <div ta-ad-container></div>
+  </div>
+<% } %>
 <footer class="rz-footer">
   <div class="rz-footer-marquee-wrap" aria-label="Featured links">
     <div class="rz-footer-marquee">
@@ -305,12 +310,9 @@
   window.setTimeout(hide, 1800);
 })();
 </script>
-<% if (typeof adsEnabled !== 'undefined' && adsEnabled) { %>
-<script
-  src="https://cdn.apitiny.net/scripts/v2.0/main.js"
-  data-site-id="6b0bb1ae3ffa58ba48b7bb83"
-  data-test-mode="<%= process.env.APITINY_ADS_TEST_MODE || (process.env.NODE_ENV === 'production' ? 'false' : 'true') %>"
-  async></script>
+<% if (typeof showAds !== 'undefined' && showAds) { %>
+<script src="https://cdn.apitiny.net/scripts/v2.0/main.js" data-site-id="6b0bb1ae3ffa58ba48b7bb83" data-test-mode="<%= typeof adTestMode !== 'undefined' && adTestMode ? 'true' : 'false' %>" async></script>
 <% } %>
+
 </body>
 </html>
